@@ -1,0 +1,26 @@
+.custom-tab-bar {
+  --border: 0;
+  border-top: 1px solid #e2e8f0;
+  height: 60px;
+  box-shadow: 0 -4px 10px rgba(0,0,0,0.02);
+}
+
+ion-tab-button {
+  --color: #64748b;
+  --color-selected: #2563eb;
+  transition: all 0.3s ease;
+}
+
+ion-tab-button ion-icon {
+  font-size: 24px;
+  margin-bottom: 2px;
+}
+
+ion-tab-button ion-label {
+  font-weight: 600;
+  font-size: 11px;
+}
+
+ion-tab-button[aria-selected="true"] ion-icon {
+  transform: translateY(-2px);
+}

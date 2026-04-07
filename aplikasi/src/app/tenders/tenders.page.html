@@ -1,0 +1,138 @@
+<ion-content class="tenders-content">
+  <div class="header-hero">
+    <div class="safe-top"></div>
+    <div class="user-info">
+      <div class="greeting">
+        <p>Welcome back,</p>
+        <h2>{{ userName }} 🏢</h2>
+      </div>
+      <div class="avatar-mini" (click)="toggleNotif()">
+        <ion-icon name="notifications-outline"></ion-icon>
+        <div class="badge-dot" *ngIf="unreadNotifsCount > 0">{{ unreadNotifsCount }}</div>
+      </div>
+    </div>
+    
+    <div class="search-box">
+      <ion-icon name="search-outline"></ion-icon>
+      <input type="text" placeholder="Search procurement events...">
+    </div>
+  </div>
+
+  <!-- Notification Modal Overlay -->
+  <div class="notif-overlay" *ngIf="showNotifModal" (click)="toggleNotif()"></div>
+  
+  <!-- Notification Modal (Original Design) -->
+  <div class="notif-modal" *ngIf="showNotifModal">
+    <div class="notif-header">
+      <h3>Notifications</h3>
+      <button class="close-btn" (click)="toggleNotif()"><ion-icon name="close"></ion-icon></button>
+    </div>
+    
+    <div class="notif-list">
+      <div class="notif-item" *ngFor="let n of notifications" (click)="markAsRead(n)">
+        <div class="notif-icon">
+          <ion-icon [name]="n.type === 'winner' ? 'ribbon' : (n.type === 'tender' ? 'briefcase' : 'notifications')"></ion-icon>
+        </div>
+        <div class="notif-body">
+          <h4>{{ n.title }}</h4>
+          <p>{{ n.message }}</p>
+          <span class="notif-time">{{ n.created_at | date:'dd MMM, HH:mm' }}</span>
+        </div>
+        <div class="unread-dot" *ngIf="!n.is_read" style="width: 8px; height: 8px; background: #3b82f6; border-radius: 50%; margin-top: 5px;"></div>
+      </div>
+
+      <div class="notif-empty" *ngFor="let i of (notifications.length === 0 ? [1] : [])">
+        <p>No notifications yet.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Completeness Meter (Premium Saran #6) -->
+  <div class="completeness-banner">
+    <div class="banner-content">
+      <div class="completeness-header">
+        <span class="completeness-label">Profile Completeness</span>
+        <span class="completeness-percent" [ngClass]="completenessColor">{{ profileCompleteness }}%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar" [style.width.%]="profileCompleteness" [ngClass]="completenessColor"></div>
+      </div>
+      <p class="completeness-hint" *ngIf="profileCompleteness < 100">
+        <ion-icon name="information-circle-outline"></ion-icon> 
+        Lengkapi profil & dokumen untuk memudahkan proses verifikasi.
+      </p>
+    </div>
+  </div>
+
+  <!-- Status Dashboard -->
+  <div class="stats-row animate__animated animate__fadeInUp">
+    <div class="stat-card">
+      <h3>{{ totalEvents }}</h3>
+      <p>Total Events</p>
+      <div class="icon-bg primary"><ion-icon name="cube"></ion-icon></div>
+    </div>
+    <div class="stat-card">
+      <h3>{{ activeBids }}</h3>
+      <p>Open Bidding</p>
+      <div class="icon-bg warning"><ion-icon name="timer"></ion-icon></div>
+    </div>
+  </div>
+
+  <div class="filter-pills">
+    <div class="pill" [class.active]="filterSegment === 'all'" (click)="filterSegment = 'all'">All Events</div>
+    <div class="pill" [class.active]="filterSegment === 'bidding'" (click)="filterSegment = 'bidding'">Bidding</div>
+    <div class="pill" [class.active]="filterSegment === 'won'" (click)="filterSegment = 'won'">Won Projects</div>
+  </div>
+
+  <div class="tenders-list">
+    <div class="section-title">
+      <h3>Procurement Events</h3>
+    </div>
+
+    <ion-card class="premium-tender-card" *ngFor="let tender of filteredTenders" [routerLink]="['/tender-detail', tender.id]">
+      <div class="ptc-header">
+        <div class="status-badge" [ngClass]="tender.status">
+          <ion-icon [name]="tender.status === 'won' ? 'trophy' : (tender.status === 'bidding' ? 'flash' : 'document-text')"></ion-icon>
+          {{ tender.status | uppercase }}
+        </div>
+        <div class="date-chip">
+          <ion-icon name="calendar-outline"></ion-icon>
+          {{ tender.endDate | date:'dd MMM' }}
+        </div>
+      </div>
+      
+      <div class="ptc-body">
+        <h2 style="font-weight: 800; color: #1e293b; letter-spacing: -0.5px;">{{ tender.title }}</h2>
+        <div class="budget-box">
+          <p class="label">Estimated Budget</p>
+          <p class="amount" style="font-weight: 800; color: #020617;">{{ tender.budget | currency:'IDR':'symbol-narrow':'1.0-0' }}</p>
+        </div>
+      </div>
+
+      <div class="ptc-footer">
+        <div class="bidders" *ngIf="tender.status === 'bidding'">
+          <div class="avatars">
+            <ion-icon name="person-circle" color="medium"></ion-icon>
+            <ion-icon name="person-circle" color="medium" class="overlap"></ion-icon>
+          </div>
+          <span>{{ tender.bidsCount }} Bidders</span>
+        </div>
+        <div class="bidders" *ngIf="tender.status !== 'bidding'">
+          <span>View Result</span>
+        </div>
+        
+        <button class="action-btn">
+          Details <ion-icon name="arrow-forward"></ion-icon>
+        </button>
+      </div>
+    </ion-card>
+
+    <div class="empty-state" *ngIf="filteredTenders.length === 0">
+      <ion-icon name="folder-open-outline" style="font-size:60px;color:#cbd5e1;margin-bottom:15px;"></ion-icon>
+      <h3>No Tenders Found</h3>
+      <p>Check back later or adjust your filters.</p>
+    </div>
+  </div>
+  
+  <div style="height: 80px;"></div>
+</ion-content>

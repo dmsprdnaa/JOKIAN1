@@ -1,0 +1,64 @@
+<ion-content class="login-content">
+  <div class="header-curve">
+    <div class="logo-container">
+      <ion-icon name="person-add-outline" class="main-logo"></ion-icon>
+      <h1>Vendor Registration</h1>
+      <p>Join the E-Procurement Network</p>
+    </div>
+  </div>
+
+  <div class="login-card">
+    <h2 class="welcome-text">Create Account</h2>
+    <p class="subtitle">Register your company to participate in tenders.</p>
+
+    <div class="form-container">
+      <div class="web-form-group">
+        <label>Company Name</label>
+        <div class="input-with-icon">
+          <ion-icon name="business-outline"></ion-icon>
+          <input type="text" [(ngModel)]="company" />
+        </div>
+      </div>
+
+      <div class="web-form-group">
+        <label>Email Address</label>
+        <div class="input-with-icon">
+          <ion-icon name="mail-outline"></ion-icon>
+          <input type="email" [(ngModel)]="email" />
+        </div>
+      </div>
+
+      <div class="web-form-group">
+        <label>Alamat Perusahaan</label>
+        <div class="input-with-icon">
+          <ion-icon name="location-outline"></ion-icon>
+          <input type="text" [(ngModel)]="address" />
+        </div>
+      </div>
+
+      <div class="web-form-group">
+        <label>Nomor Kontak</label>
+        <div class="input-with-icon">
+          <ion-icon name="call-outline"></ion-icon>
+          <input type="tel" [(ngModel)]="contact" />
+        </div>
+      </div>
+
+      <div class="web-form-group">
+        <label>Password</label>
+        <div class="input-with-icon">
+          <ion-icon name="lock-closed-outline"></ion-icon>
+          <input type="password" [(ngModel)]="password" />
+        </div>
+      </div>
+
+      <button class="web-btn-primary" (click)="doRegister()">
+        Register Company
+      </button>
+    </div>
+
+    <div class="register-link">
+      Already registered? <a routerLink="/login">Log In</a>
+    </div>
+  </div>
+</ion-content>

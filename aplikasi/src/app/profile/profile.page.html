@@ -1,0 +1,129 @@
+<ion-content class="profile-content" fullscreen="true">
+  <div class="header-bg"></div>
+  
+  <div class="profile-card">
+    <div class="avatar-ring">
+      <div class="avatar">
+        <ion-icon name="business"></ion-icon>
+      </div>
+    </div>
+    
+    <h2 class="vendor-name">{{ vendorName }}</h2>
+    <p class="vendor-email">{{ vendorEmail }}</p>
+    
+    <!-- Status Badge (Dynamic) -->
+    <div class="verification-box" [ngClass]="status">
+      <div class="icon-side">
+        <ion-icon [name]="status === 'approved' ? 'checkmark-circle' : (status === 'rejected' ? 'close-circle' : 'time')"></ion-icon>
+      </div>
+      <div class="text-side">
+        <h4>{{ status === 'approved' ? 'Verified Vendor' : (status === 'rejected' ? 'Verification Rejected' : 'Verification Pending') }}</h4>
+        <p>{{ status === 'approved' ? 'Your account is fully verified' : (status === 'rejected' ? 'Please re-upload your documents' : 'Admin is reviewing your identity') }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <h3>Legal Documents</h3>
+    <p>Upload files below to get your account verified.</p>
+  </div>
+
+  <div class="docs-list">
+    <!-- SIUP Document -->
+    <div class="doc-upload-box" [ngClass]="getDocStatus('siup')">
+      <div class="box-header">
+        <div class="doc-icon"><ion-icon name="shield-checkmark"></ion-icon></div>
+        <div class="doc-info">
+          <h4>SIUP / NIB</h4>
+          <p>{{ getDocLabel('siup') }}</p>
+        </div>
+        <ion-icon name="checkmark-circle" class="status-tick" *ngIf="hasDoc('siup')"></ion-icon>
+      </div>
+      <button class="upload-action-btn" [ngClass]="{'outline': hasDoc('siup')}" (click)="uploadDocument('siup')">
+        <ion-icon [name]="hasDoc('siup') ? 'refresh-outline' : 'cloud-upload-outline'"></ion-icon>
+        {{ hasDoc('siup') ? 'Replace File' : 'Click to Upload' }}
+      </button>
+    </div>
+
+    <!-- NPWP Document -->
+    <div class="doc-upload-box" [ngClass]="getDocStatus('npwp')">
+      <div class="box-header">
+        <div class="doc-icon"><ion-icon name="document-text"></ion-icon></div>
+        <div class="doc-info">
+          <h4>NPWP</h4>
+          <p>{{ getDocLabel('npwp') }}</p>
+        </div>
+        <ion-icon name="checkmark-circle" class="status-tick" *ngIf="hasDoc('npwp')"></ion-icon>
+      </div>
+      <button class="upload-action-btn" [ngClass]="{'outline': hasDoc('npwp')}" (click)="uploadDocument('npwp')">
+        <ion-icon [name]="hasDoc('npwp') ? 'refresh-outline' : 'cloud-upload-outline'"></ion-icon>
+        {{ hasDoc('npwp') ? 'Replace File' : 'Click to Upload' }}
+      </button>
+    </div>
+
+    <!-- Company Profile Document -->
+    <div class="doc-upload-box" [ngClass]="getDocStatus('company_profile')">
+      <div class="box-header">
+        <div class="doc-icon"><ion-icon name="briefcase"></ion-icon></div>
+        <div class="doc-info">
+          <h4>Company Profile</h4>
+          <p>{{ getDocLabel('company_profile') }}</p>
+        </div>
+        <ion-icon name="checkmark-circle" class="status-tick" *ngIf="hasDoc('company_profile')"></ion-icon>
+      </div>
+      <button class="upload-action-btn" [ngClass]="{'outline': hasDoc('company_profile')}" (click)="uploadDocument('company_profile')">
+        <ion-icon [name]="hasDoc('company_profile') ? 'refresh-outline' : 'cloud-upload-outline'"></ion-icon>
+        {{ hasDoc('company_profile') ? 'Replace File' : 'Click to Upload' }}
+      </button>
+    </div>
+  </div>
+  
+  <div class="logout-wrapper">
+    <button class="web-btn-reset" (click)="openResetModal()">
+      <ion-icon name="shield-checkmark-outline" slot="start"></ion-icon>
+      Reset Portal Access Password
+    </button>
+    <button class="web-btn-danger" (click)="doLogout()">
+      Log Out Account
+    </button>
+  </div>
+
+  <!-- Premium Reset Password Modal -->
+  <ion-modal [isOpen]="isResetModalOpen" (didDismiss)="isResetModalOpen = false" class="premium-modal">
+    <ng-template>
+      <div class="modal-wrapper">
+        <div class="modal-header">
+          <div class="modal-icon-container">
+            <ion-icon name="lock-closed-outline"></ion-icon>
+          </div>
+          <h3>Change Password</h3>
+          <p>Security Identity Verification</p>
+        </div>
+
+        <div class="modal-body">
+          <div class="web-form-group">
+            <label>New Password</label>
+            <div class="input-with-icon">
+              <ion-icon name="lock-closed-outline"></ion-icon>
+              <input type="password" [(ngModel)]="newPassInput" placeholder="Min 8 characters" />
+            </div>
+          </div>
+
+          <div class="web-form-group">
+            <label>Confirm Password</label>
+            <div class="input-with-icon">
+              <ion-icon name="shield-checkmark-outline"></ion-icon>
+              <input type="password" [(ngModel)]="confirmPassInput" placeholder="Re-type new password" />
+            </div>
+          </div>
+
+          <div class="action-grid">
+            <button class="web-btn-outline" (click)="closeResetModal()">Cancel</button>
+            <button class="web-btn-primary" (click)="submitReset()">Apply Changes</button>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </ion-modal>
+  <div style="height: 80px;"></div>
+</ion-content>

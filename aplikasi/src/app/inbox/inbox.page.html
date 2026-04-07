@@ -1,0 +1,51 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/tenders"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="ion-text-center">Inbox Notifikasi</ion-title>
+    <ion-buttons slot="end" style="width: 48px;"></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  
+  <div class="header-section ion-margin-bottom">
+    <h1 class="ion-no-margin font-bold text-2xl">Notifikasi Baru</h1>
+    <p class="text-slate-500 text-sm">Update terbaru seputar tender Anda.</p>
+  </div>
+
+  <ion-refresher slot="fixed" (ionRefresh)="loadNotifications()">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p class="text-xs text-slate-400 mt-2">Memuat pesan...</p>
+  </div>
+
+  <div *ngIf="!loading && notifications.length === 0" class="empty-state ion-text-center ion-padding-vertical animate__animated animate__fadeIn">
+    <div class="empty-icon-box ion-margin-bottom">
+      <ion-icon name="mail-unread-outline" color="medium"></ion-icon>
+    </div>
+    <h3 class="font-bold text-slate-800">Inbox Kosong</h3>
+    <p class="text-slate-400 text-sm">Belum ada notifikasi yang masuk untuk Anda saat ini.</p>
+  </div>
+
+  <ion-list *ngIf="!loading && notifications.length > 0" lines="none" class="notification-list">
+    <ion-item *ngFor="let notif of notifications" (click)="showDetail(notif)" button detail="false" class="ion-margin-bottom notification-item" [class.unread]="!notif.is_read">
+      <div slot="start" class="notif-icon-box" [ngClass]="notif.type">
+        <ion-icon [name]="notif.type === 'winner' ? 'ribbon-outline' : (notif.type === 'tender' ? 'briefcase-outline' : 'notifications-outline')"></ion-icon>
+      </div>
+      <ion-label>
+        <div class="flex justify-between items-center mb-1">
+          <h2 class="font-bold text-slate-800 truncate">{{ notif.title }}</h2>
+          <span class="text-[10px] text-slate-400">{{ notif.created_at | date:'dd MMM, HH:mm' }}</span>
+        </div>
+        <p class="text-slate-500 text-sm ion-text-wrap line-clamp-2">{{ notif.message }}</p>
+      </ion-label>
+      <div *ngIf="!notif.is_read" slot="end" class="unread-dot"></div>
+    </ion-item>
+  </ion-list>
+
+</ion-content>

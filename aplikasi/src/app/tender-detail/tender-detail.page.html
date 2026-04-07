@@ -1,0 +1,211 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/tenders"></ion-back-button>
+    </ion-buttons>
+    <ion-title style="font-weight: 800; letter-spacing: -0.5px;">{{ tender.title || 'Tender Detail' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="detail-content">
+  <div class="header-curve"></div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="isLoading">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p>Loading tender details...</p>
+  </div>
+
+  <div *ngIf="!isLoading">
+    <div class="detail-card">
+      <div class="status-badge" [ngClass]="tender.status">
+        {{ tender.status | uppercase }}
+      </div>
+      
+      <h2 style="font-weight: 800; color: #1e293b; letter-spacing: -0.5px;">{{ tender.title }}</h2>
+      <p class="tender-desc">{{ tender.description }}</p>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="label">Est. Budget</span>
+          <span class="value" style="font-weight: 800; color: #020617;">{{ tender.budget | currency:'IDR':'symbol-narrow':'1.0-0' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Deadline</span>
+          <span class="value time"><ion-icon name="time-outline"></ion-icon> {{ tender.endDate | date:'dd MMM yyyy, HH:mm' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card specs-card" *ngIf="tender.specifications.length > 0">
+      <div class="section-header flex-header">
+          <h3><ion-icon name="list-circle-outline"></ion-icon> Project Requirements</h3>
+          <span class="badge-count">{{ tender.specifications.length }} Items</span>
+      </div>
+      <div class="specs-list">
+        <div class="spec-tile" *ngFor="let spec of tender.specifications">
+            <div class="check-box">
+                <ion-icon name="checkmark-done-outline"></ion-icon>
+            </div>
+            <div class="spec-text">{{ spec }}</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Aanwijzing Document Section -->
+    <div class="section-card aanwijzing-card" *ngIf="tender.status === 'aanwijzing' || tender.status === 'bidding'">
+        <h3><ion-icon name="document-text-outline"></ion-icon> Aanwijzing Documents</h3>
+        <p>Download official explanations and Q&A documents.</p>
+        <ion-button fill="outline" color="primary" expand="block" class="mt-3" (click)="viewPo()">
+            <ion-icon name="document-text-outline" slot="start"></ion-icon> View Document
+        </ion-button>
+    </div>
+
+    <!-- VENDOR NOT APPROVED WARNING -->
+    <div class="action-container warning-box" *ngIf="userStatus !== 'approved' && (tender.status === 'bidding' || tender.status === 'open' || tender.status === 'aanwijzing')">
+      <div class="warning-content">
+        <ion-icon name="alert-circle" color="warning" class="warning-icon"></ion-icon>
+        <h3>Account Not Verified</h3>
+        <p>Akun Anda belum diverifikasi oleh Admin. Anda harus upload dokumen legalitas (SIUP, NPWP) dan menunggu Admin untuk meng-approve akun Anda sebelum bisa join dan bid tender.</p>
+        <ion-button fill="outline" color="warning" expand="block" routerLink="/tabs/profile" class="mt-3">
+          <ion-icon name="document-attach-outline" slot="start"></ion-icon> Upload Documents
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- PROFILE INCOMPLETE WARNING (NEW) -->
+    <div class="action-container warning-box completeness" *ngIf="userStatus === 'approved' && profileCompleteness < 100 && (tender.status === 'bidding' || tender.status === 'open' || tender.status === 'aanwijzing')">
+      <div class="warning-content">
+        <div class="completeness-mini-meter">
+            <div class="meter-bar" [style.width.%]="profileCompleteness"></div>
+            <span class="meter-text">{{ profileCompleteness }}% Complete</span>
+        </div>
+        <ion-icon name="shield-alert" color="danger" class="warning-icon"></ion-icon>
+        <h3>Profile Incomplete ({{ profileCompleteness }}%)</h3>
+        <p>Anda belum bisa mengikuti tender karena kelengkapan profil Anda belum mencapai 100%. Silakan lengkapi data profil dan unggah minimal 3 dokumen wajib.</p>
+        <ion-button fill="solid" color="primary" expand="block" routerLink="/tabs/profile" class="mt-3 shadow-btn">
+          <ion-icon name="arrow-forward-outline" slot="end"></ion-icon> Complete My Profile Now
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Actions & Bidding Form (only if approved) -->
+    <div class="action-container" *ngIf="canJoinOrBid && tender.status === 'bidding'">
+      <!-- Not joined yet -->
+      <div *ngIf="!tender.joined" class="join-prompt">
+        <ion-icon name="shield-checkmark-outline" color="primary"></ion-icon>
+        <h3>Ready to compete?</h3>
+        <p>Join this tender to submit your price offer before the deadline.</p>
+        <ion-button expand="block" class="primary-btn" (click)="joinTender()">
+          Accept & Join Tender
+        </ion-button>
+      </div>
+
+      <!-- Joined, ready to bid -->
+      <div *ngIf="tender.joined && !tender.myBid" class="bidding-form">
+        <h3><ion-icon name="pricetag-outline"></ion-icon> Submit Your Bid</h3>
+        <p class="mb-3">Enter your final offering price (IDR). Changes are permitted until deadline.</p>
+        
+        <div class="web-form-group mt-3">
+          <label>Final Bid Amount (IDR)</label>
+          <div class="input-with-icon">
+            <span class="currency-label">Rp</span>
+            <input type="text" [value]="displayBidAmount" (input)="formatBidCurrency($event)" class="money-input" />
+          </div>
+        </div>
+
+        <div class="web-form-group mt-3">
+          <label>Description / Notes</label>
+          <div class="input-with-icon" style="padding: 0;">
+            <textarea [(ngModel)]="bidDescription" placeholder="Tuliskan deskripsi penawaran / spesifikasi yang Anda janjikan..." class="money-input" style="height: 100px; padding: 12px; text-align: left; resize: vertical; line-height: 1.5;"></textarea>
+          </div>
+        </div>
+        
+        <ion-button expand="block" color="success" class="mt-4 shadow-btn" (click)="submitBid()" [disabled]="!bidAmount || !bidDescription">
+          <ion-icon name="paper-plane-outline" slot="start"></ion-icon> Submit Offer
+        </ion-button>
+      </div>
+
+      <!-- Bid Submitted successfully -->
+      <div *ngIf="tender.joined && tender.myBid" class="bid-success">
+        <div class="success-icon">
+          <ion-icon name="checkmark"></ion-icon>
+        </div>
+        <h3>Offer Submitted!</h3>
+        <div class="submitted-amount">Rp {{ tender.myBid | number }}</div>
+        <p>Your bid has been recorded securely. You will be notified of the outcome once the evaluation period concludes.</p>
+        
+        <ion-button fill="clear" color="primary" class="mt-2" (click)="tender.myBid = null">
+          Revise Offer
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Tender status open/aanwijzing but vendor approved - show info -->
+    <div class="action-container" *ngIf="canJoinOrBid && (tender.status === 'open' || tender.status === 'aanwijzing')">
+      <div class="join-prompt">
+        <ion-icon name="information-circle-outline" color="primary"></ion-icon>
+        <h3>Bidding Not Open Yet</h3>
+        <p>This tender is currently in <strong>{{ tender.status | uppercase }}</strong> phase. The bidding period will begin once the admin opens it. Stay tuned!</p>
+      </div>
+    </div>
+    
+    <!-- Result View (WINNER) -->
+    <div class="action-container result-card won" style="background:#f0fdf4; border-color:#86efac" *ngIf="tender.status === 'won'">
+        <div class="success-icon prize" style="background:#22c55e; color:white">
+          <ion-icon name="trophy"></ion-icon>
+        </div>
+        <h3 style="color:#166534">Congratulations!</h3>
+        <p style="color:#166534; text-align:center; margin-bottom:10px;">You are the official winner of this tender.</p>
+        <p *ngIf="tender.myBid" style="text-align:center; font-weight:bold; color:#15803d; margin-bottom:20px;">Winning Bid: Rp {{ tender.myBid | number }}</p>
+        
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:15px;">
+            <h4 style="color:#1e40af; margin-top:0; margin-bottom:5px; font-weight:bold; display:flex; align-items:center; gap:5px;"><ion-icon name="document-text"></ion-icon> Official Purchase Order</h4>
+            <p style="color:#2563eb; font-size:12px; margin-bottom:15px; margin-top:0;">Please download the formal PO letter to commence work.</p>
+            <ion-button expand="block" color="primary" class="shadow-btn" (click)="viewPo()">
+                <ion-icon name="document-text-outline" slot="start"></ion-icon> Lihat Dokumen PO
+            </ion-button>
+        </div>
+    </div>
+
+    <!-- Result View (LOST or evaluating) -->
+    <div class="action-container result-card" style="background:#f8fafc" *ngIf="tender.status === 'finished' || tender.status === 'closed'">
+        <div class="success-icon" style="background:#e2e8f0; color:#64748b;">
+          <ion-icon name="close-circle" *ngIf="tender.status === 'finished'"></ion-icon>
+          <ion-icon name="time" *ngIf="tender.status === 'closed'"></ion-icon>
+        </div>
+        <h3 style="color:#475569" *ngIf="tender.status === 'finished'">Tender Finished</h3>
+        <h3 style="color:#475569" *ngIf="tender.status === 'closed'">Evaluation Phase</h3>
+        <p *ngIf="tender.myBid">Your bid: <strong>Rp {{ tender.myBid | number }}</strong></p>
+        <p *ngIf="!tender.myBid">You did not bid on this tender.</p>
+        <p *ngIf="tender.status === 'finished'">The winner has been selected. You did not win this time, keep trying!</p>
+        <p *ngIf="tender.status === 'closed'">Bidding is closed. The admin is currently evaluating the results.</p>
+    </div>
+
+    <!-- padding bottom -->
+    <div style="height: 30px;"></div>
+  </div>
+</ion-content>
+
+<!-- In-App PDF Viewer Modal (Premium) -->
+<div class="pdf-viewer-overlay" *ngIf="showPdfViewer">
+  <div class="pdf-container">
+    <div class="pdf-header">
+      <div class="header-left">
+        <span class="pdf-title">Document Viewer</span>
+      </div>
+      <div class="header-right">
+        <!-- Tombol Buka di Tab Baru agar dapet fitur Scale bawaan browser HP (Paling Rapi) -->
+        <button class="action-btn download" (click)="downloadPdf()" title="Buka Layar Penuh">
+          <ion-icon name="expand-outline"></ion-icon>
+        </button>
+        <button class="action-btn close" (click)="closePdf()" title="Tutup">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      </div>
+    </div>
+    <div class="pdf-body">
+      <iframe [src]="pdfSafeUrl" frameborder="0" allow="autoplay"></iframe>
+    </div>
+  </div>
+</div>

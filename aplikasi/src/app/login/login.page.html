@@ -1,0 +1,90 @@
+<ion-content class="login-content">
+  <div class="header-curve">
+    <div class="logo-container">
+      <ion-icon name="business-outline" class="main-logo"></ion-icon>
+      <h1>E-Procurement</h1>
+      <p>Vendor Portal</p>
+    </div>
+  </div>
+
+  <div class="login-card">
+    <h2 class="welcome-text">Welcome Back</h2>
+    <p class="subtitle">Log in to view active tenders and submit your bids.</p>
+
+    <div class="form-container">
+      <div class="web-form-group">
+        <label>Email Address</label>
+        <div class="input-with-icon">
+          <ion-icon name="mail-outline"></ion-icon>
+          <input type="email" [(ngModel)]="email" placeholder="admin@perusahaan.com" />
+        </div>
+      </div>
+
+      <div class="web-form-group">
+        <label>Password</label>
+        <div class="input-with-icon">
+          <ion-icon name="lock-closed-outline"></ion-icon>
+          <input type="password" [(ngModel)]="password" placeholder="••••••••" />
+        </div>
+      </div>
+
+      <div class="forgot-password">
+        <a (click)="openForgotModal()">Forgot password?</a>
+      </div>
+
+      <button class="web-btn-primary" (click)="doLogin()">
+        Log In
+      </button>
+    </div>
+
+    <div class="register-link">
+      Don't have an account? <a routerLink="/register">Register here</a>
+    </div>
+  </div>
+
+  <!-- Premium Forgot Password Modal -->
+  <ion-modal [isOpen]="isForgotModalOpen" (didDismiss)="isForgotModalOpen = false" class="premium-modal">
+    <ng-template>
+      <div class="modal-wrapper">
+        <div class="modal-header">
+          <div class="modal-icon-container">
+            <ion-icon name="key-outline"></ion-icon>
+          </div>
+          <h3>Reset Password</h3>
+          <p>Security Identity Verification</p>
+        </div>
+
+        <div class="modal-body">
+          <div class="web-form-group">
+            <label>Registered Email</label>
+            <div class="input-with-icon">
+              <ion-icon name="mail-outline"></ion-icon>
+              <input type="email" [(ngModel)]="forgotEmail" placeholder="vendor@example.com" />
+            </div>
+          </div>
+
+          <div class="web-form-group">
+            <label>New Password</label>
+            <div class="input-with-icon">
+              <ion-icon name="lock-closed-outline"></ion-icon>
+              <input type="password" [(ngModel)]="forgotPasswordInput" placeholder="Min 8 characters" />
+            </div>
+          </div>
+
+          <div class="web-form-group">
+            <label>Confirm Password</label>
+            <div class="input-with-icon">
+              <ion-icon name="shield-checkmark-outline"></ion-icon>
+              <input type="password" [(ngModel)]="forgotConfirm" placeholder="Re-type new password" />
+            </div>
+          </div>
+
+          <div class="action-grid">
+            <button class="web-btn-outline" (click)="closeForgotModal()">Cancel</button>
+            <button class="web-btn-primary" (click)="submitForgot()">Reset Portal Access</button>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </ion-modal>
+</ion-content>
