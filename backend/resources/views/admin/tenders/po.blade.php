@@ -19,7 +19,7 @@
                 <p class="text-slate-500 font-medium mt-1">Date: {{ now()->format('d F Y') }}</p>
             </div>
             <div class="text-right">
-                <h2 class="font-extrabold text-2xl text-blue-700 tracking-wider">E-PROCUREMENT</h2>
+                <h2 class="font-extrabold text-2xl text-blue-700 tracking-wider">BIDLYTICS PRO</h2>
                 <p class="text-sm font-semibold text-slate-600 mt-1">Gedung Pusat Pemerintahan Lt. 3</p>
                 <p class="text-sm text-slate-500">Jakarta, Indonesia</p>
                 <p class="text-sm text-slate-500">procurement@example.com</p>
@@ -87,7 +87,7 @@
                 <p class="mb-20 text-slate-500 font-medium">Authorized Signature</p>
                 <div class="border-t-2 border-slate-800 pt-3">
                     <p class="font-bold text-slate-800">Procurement Manager</p>
-                    <p class="text-xs text-slate-500">E-Procurement System</p>
+                    <p class="text-xs text-slate-500">BidLytics Pro System</p>
                 </div>
             </div>
         </div>

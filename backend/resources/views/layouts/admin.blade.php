@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'E-Procurement') }} - @yield('title', 'Admin Panel')</title>
+    <title>{{ config('app.name', 'BidLytics Pro') }} - @yield('title', 'Admin Panel')</title>
 
     <!-- Fonts & Icons & AlpineJS -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -75,8 +75,8 @@
                     <i class="ph ph-buildings text-white text-xl"></i>
                 </div>
                 <div>
-                    <h1 class="text-xl font-bold tracking-tight text-white leading-tight">E-PROC</h1>
-                    <p class="text-[10px] text-blue-200 uppercase tracking-widest font-semibold">Tender System</p>
+                    <h1 class="text-xl font-bold tracking-tight text-white leading-tight">BidLytics</h1>
+                    <p class="text-[10px] text-blue-200 uppercase tracking-widest font-semibold">Pro</p>
                 </div>
             </div>
         </div>
